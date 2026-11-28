@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { ChevronDown, Star, Globe } from 'lucide-react';
 import { CapabilityDropdownChip } from '../shared';
 import ToolIcon from '@/components/ToolIcon';
+import { useUsedByApps } from '../../lib/hooks/use-used-by-apps';
 import { useCapabilityActions, useSelectedCapabilities } from '@/hooks/use-capabilities-config';
 
 function formatStars(n: number): string {
@@ -70,24 +71,6 @@ const GET_ALL_PROPRIETARY_APPS = `
   }
 `;
 
-const GET_ALL_OPEN_SOURCE_APPS = `
-  query GetAllOpenSourceApps {
-    openSourceApplications(orderBy: { name: asc }) {
-      id
-      name
-      slug
-      repositoryUrl
-      websiteUrl
-      githubStars
-      license
-      simpleIconColor
-      capabilities {
-        capability { id name slug }
-      }
-    }
-  }
-`;
-
 interface ProprietaryAppBasic {
   id: string;
   name: string;
@@ -117,14 +100,7 @@ export function BrowseAlternatives() {
     staleTime: 10 * 60 * 1000,
   });
 
-  const { data: openSourceApps = [] } = useQuery({
-    queryKey: queryKeys.openSourceApps.lists(),
-    queryFn: async () => {
-      const result = await makeGraphQLRequest<{ openSourceApplications: any[] }>(GET_ALL_OPEN_SOURCE_APPS);
-      return result.openSourceApplications;
-    },
-    staleTime: 10 * 60 * 1000,
-  });
+  const { data: openSourceApps = [] } = useUsedByApps();
 
   const { addCapability, removeCapability } = useCapabilityActions();
   const selectedCapabilities = useSelectedCapabilities();

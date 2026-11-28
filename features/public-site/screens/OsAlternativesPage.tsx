@@ -5,48 +5,16 @@ import { useOsAlternatives } from '../lib/hooks';
 import { Container, Spacer } from '../components/shared';
 import { Footer } from '../components/landing/Footer';
 import { useCapabilityActions, useSelectedCapabilities, useBuildStatsCardState } from '@/hooks/use-capabilities-config';
-import { useQuery } from '@tanstack/react-query';
-import { queryKeys } from '../lib/query-keys';
-import { makeGraphQLRequest } from '../lib/graphql/client';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { ChevronDown, Star, GitFork, Globe } from 'lucide-react';
 import { CapabilityDropdownChip } from '../components/shared';
 import ToolIcon from '@/components/ToolIcon';
+import { useUsedByApps } from '../lib/hooks/use-used-by-apps';
 
 interface OsAlternativesPageClientProps {
   slug: string;
 }
-
-const GET_ALL_OPEN_SOURCE_APPS = `
-  query GetAllOpenSourceApps {
-    openSourceApplications(orderBy: { name: asc }) {
-      id
-      name
-      slug
-      description
-      repositoryUrl
-      websiteUrl
-      simpleIconSlug
-      simpleIconColor
-      capabilities {
-        capability {
-          id
-          name
-          slug
-          description
-          category
-          complexity
-        }
-        implementationNotes
-        githubPath
-        documentationUrl
-        implementationComplexity
-        isActive
-      }
-    }
-  }
-`;
 
 const CAP_COLORS = [
   '#8b5cf6', '#f472b6', '#22d3ee', '#ef4444', '#6366f1',
@@ -69,15 +37,7 @@ export function OsAlternativesPageClient({ slug }: OsAlternativesPageClientProps
   const { addCapability, removeCapability } = useCapabilityActions();
   const selectedCapabilities = useSelectedCapabilities();
 
-  const { data: apps = [] } = useQuery({
-    queryKey: queryKeys.openSourceApps.lists(),
-    queryFn: async () => {
-      const result = await makeGraphQLRequest<{ openSourceApplications: any[] }>(GET_ALL_OPEN_SOURCE_APPS);
-      return result.openSourceApplications;
-    },
-    staleTime: 10 * 60 * 1000,
-    gcTime: 15 * 60 * 1000,
-  });
+  const { data: apps = [] } = useUsedByApps();
 
   if (osAlternativesError || !osAlternativesData) {
     return (

@@ -6,10 +6,8 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { CapabilityDropdownChip } from '../components/shared';
 import { useCapabilityActions, useSelectedCapabilities } from '@/hooks/use-capabilities-config';
-import { useQuery } from '@tanstack/react-query';
-import { queryKeys } from '../lib/query-keys';
-import { makeGraphQLRequest } from '../lib/graphql/client';
 import ToolIcon from '@/components/ToolIcon';
+import { useUsedByApps } from '../lib/hooks/use-used-by-apps';
 
 function formatStars(n: number): string {
   if (!n) return '0';
@@ -59,48 +57,10 @@ interface CategoryPageClientProps {
   };
 }
 
-const GET_ALL_OPEN_SOURCE_APPS = `
-  query GetAllOpenSourceApps {
-    openSourceApplications(orderBy: { name: asc }) {
-      id
-      name
-      slug
-      description
-      repositoryUrl
-      websiteUrl
-      simpleIconSlug
-      simpleIconColor
-      capabilities {
-        capability {
-          id
-          name
-          slug
-          description
-          category
-          complexity
-        }
-        implementationNotes
-        githubPath
-        documentationUrl
-        implementationComplexity
-        isActive
-      }
-    }
-  }
-`;
-
 export function CategoryPageClient({ category }: CategoryPageClientProps) {
   const [expandedApp, setExpandedApp] = useState<string | null>(null);
 
-  const { data: apps = [] } = useQuery({
-    queryKey: queryKeys.openSourceApps.lists(),
-    queryFn: async () => {
-      const result = await makeGraphQLRequest<{ openSourceApplications: any[] }>(GET_ALL_OPEN_SOURCE_APPS);
-      return result.openSourceApplications;
-    },
-    staleTime: 10 * 60 * 1000,
-    gcTime: 15 * 60 * 1000,
-  });
+  const { data: apps = [] } = useUsedByApps();
 
   const { addCapability, removeCapability } = useCapabilityActions();
   const selectedCapabilities = useSelectedCapabilities();

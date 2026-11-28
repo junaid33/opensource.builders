@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 import { ChevronDown, Star, Globe } from 'lucide-react';
 import { CapabilityDropdownChip } from '../components/shared';
 import ToolIcon from '@/components/ToolIcon';
+import { useUsedByApps } from '../lib/hooks/use-used-by-apps';
 import { useCapabilityActions, useSelectedCapabilities } from '@/hooks/use-capabilities-config';
 
 function formatStars(n: number): string {
@@ -72,12 +73,16 @@ export function AlternativesPageClient({ slug }: AlternativesPageClientProps) {
 
   const { data: proprietaryApp, error: alternativesError } = useAlternatives(slug);
 
-  const { data: apps = [] } = useQuery({
+  const { data: apps = [] } = useUsedByApps();
+
+  // The drawer needs every capability's details; load them when it opens.
+  const { data: drawerApps = [] } = useQuery({
     queryKey: queryKeys.openSourceApps.lists(),
     queryFn: async () => {
       const result = await makeGraphQLRequest<{ openSourceApplications: any[] }>(GET_ALL_OPEN_SOURCE_APPS);
       return result.openSourceApplications;
     },
+    enabled: drawerOpen,
     staleTime: 10 * 60 * 1000,
     gcTime: 15 * 60 * 1000,
   });
@@ -351,7 +356,7 @@ export function AlternativesPageClient({ slug }: AlternativesPageClientProps) {
       <DataTableDrawer
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
-        apps={apps}
+        apps={drawerApps}
       />
     </Container>
   );

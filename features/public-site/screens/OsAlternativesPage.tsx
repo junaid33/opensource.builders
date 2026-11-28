@@ -88,7 +88,7 @@ export function OsAlternativesPageClient({ slug }: OsAlternativesPageClientProps
                   href={openSourceApp.repositoryUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1 transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
+                  className="-my-1.5 flex items-center gap-1 py-1.5 transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
                 >
                   <Star className="h-3.5 w-3.5" />
                   {formatStars(openSourceApp.githubStars)}
@@ -111,7 +111,7 @@ export function OsAlternativesPageClient({ slug }: OsAlternativesPageClientProps
                 href={openSourceApp.websiteUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
+                className="-m-1.5 p-1.5 transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
                 aria-label={`${openSourceApp.name} website`}
               >
                 <Globe className="h-3.5 w-3.5" />
@@ -264,7 +264,7 @@ export function OsAlternativesPageClient({ slug }: OsAlternativesPageClientProps
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={e => e.stopPropagation()}
-                            className="flex items-center gap-1 transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
+                            className="-my-1.5 flex items-center gap-1 py-1.5 transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
                           >
                             <Star className="h-3.5 w-3.5" />
                             {formatStars(alt.githubStars)}
@@ -287,7 +287,7 @@ export function OsAlternativesPageClient({ slug }: OsAlternativesPageClientProps
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={e => e.stopPropagation()}
-                            className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
+                            className="-m-1.5 p-1.5 transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
                             aria-label={`${alt.name} website`}
                           >
                             <Globe className="h-3.5 w-3.5" />

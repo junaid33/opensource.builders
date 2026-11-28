@@ -160,7 +160,7 @@ function RecentUpdateCard({ app }: { app: RecentOpenSourceApp }) {
           {proprietary ? (
             <Link
               href={`/alternatives/${proprietary.slug}`}
-              className="text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="-my-1 py-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Compare stack
             </Link>
@@ -170,7 +170,7 @@ function RecentUpdateCard({ app }: { app: RecentOpenSourceApp }) {
               href={app.repositoryUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="-my-1 inline-flex items-center gap-1 py-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Repo
               <ArrowUpRight className="size-3" aria-hidden="true" />
@@ -181,7 +181,7 @@ function RecentUpdateCard({ app }: { app: RecentOpenSourceApp }) {
               href={app.websiteUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="-my-1 inline-flex items-center gap-1 py-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Globe className="size-3" aria-hidden="true" />
               Site

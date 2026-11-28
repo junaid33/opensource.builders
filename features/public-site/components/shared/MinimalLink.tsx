@@ -15,7 +15,7 @@ export function MinimalLink({ text, url }: MinimalLinkProps) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group inline-flex items-baseline gap-[1px] text-[0.79rem] font-medium text-muted-foreground no-underline transition-colors duration-200 hover:text-foreground"
+      className="group -my-1 inline-flex items-baseline gap-[1px] py-1 text-[0.79rem] font-medium text-muted-foreground no-underline transition-colors duration-200 hover:text-foreground"
     >
       (
       <span className="h-4 overflow-hidden inline-block">

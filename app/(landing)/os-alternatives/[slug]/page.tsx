@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { OsAlternativesPageServer } from '@/features/public-site/screens/OsAlternativesPageServer';
 import { fetchOsAlternatives, isExpectedOsAlternativesError } from '@/features/public-site/lib/data';
+import { ogImages, twitterImages } from '@/features/public-site/lib/share-image';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -32,12 +33,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         'free software',
       ],
       openGraph: {
+        images: ogImages,
         title,
         description,
         url: `/os-alternatives/${slug}`,
         type: 'website',
       },
       twitter: {
+        images: twitterImages,
         card: 'summary_large_image',
         title,
         description,

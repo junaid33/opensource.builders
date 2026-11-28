@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { fetchApplicationBySlug } from '@/features/public-site/lib/data';
 import { ComparisonPageClient } from '@/features/public-site/screens/ComparisonPage';
+import { ogImages, twitterImages } from '@/features/public-site/lib/share-image';
 
 interface PageProps {
   params: Promise<{ slugs?: string[] }>;
@@ -48,12 +49,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         'alternatives',
       ],
       openGraph: {
+        images: ogImages,
         title,
         description,
         url: `/compare/${slug1}/${slug2}`,
         type: 'website',
       },
       twitter: {
+        images: twitterImages,
         card: 'summary_large_image',
         title,
         description,

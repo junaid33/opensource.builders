@@ -201,7 +201,7 @@ export function CapabilitiesPageClient({ slug }: CapabilitiesPageClientProps) {
                         {(app as any).license && (
                           <>
                             <span>·</span>
-                            <span>{(app as any).license}</span>
+                            <span className="max-w-[16ch] truncate" title={(app as any).license}>{(app as any).license}</span>
                           </>
                         )}
                         {(app as any).websiteUrl && (

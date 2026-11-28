@@ -364,7 +364,7 @@ function AlternativesList({
                 {alt.license && (
                   <>
                     <span>·</span>
-                    <span>{alt.license}</span>
+                    <span className="max-w-[16ch] truncate" title={alt.license}>{alt.license}</span>
                   </>
                 )}
                 {alt.websiteUrl && (

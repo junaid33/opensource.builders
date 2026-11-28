@@ -5,48 +5,16 @@ import { useOsAlternatives } from '../lib/hooks';
 import { Container, Spacer } from '../components/shared';
 import { Footer } from '../components/landing/Footer';
 import { useCapabilityActions, useSelectedCapabilities, useBuildStatsCardState } from '@/hooks/use-capabilities-config';
-import { useQuery } from '@tanstack/react-query';
-import { queryKeys } from '../lib/query-keys';
-import { makeGraphQLRequest } from '../lib/graphql/client';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { ChevronDown, Star, GitFork, Globe } from 'lucide-react';
 import { CapabilityDropdownChip } from '../components/shared';
 import ToolIcon from '@/components/ToolIcon';
+import { useUsedByApps } from '../lib/hooks/use-used-by-apps';
 
 interface OsAlternativesPageClientProps {
   slug: string;
 }
-
-const GET_ALL_OPEN_SOURCE_APPS = `
-  query GetAllOpenSourceApps {
-    openSourceApplications(orderBy: { name: asc }) {
-      id
-      name
-      slug
-      description
-      repositoryUrl
-      websiteUrl
-      simpleIconSlug
-      simpleIconColor
-      capabilities {
-        capability {
-          id
-          name
-          slug
-          description
-          category
-          complexity
-        }
-        implementationNotes
-        githubPath
-        documentationUrl
-        implementationComplexity
-        isActive
-      }
-    }
-  }
-`;
 
 const CAP_COLORS = [
   '#8b5cf6', '#f472b6', '#22d3ee', '#ef4444', '#6366f1',
@@ -69,15 +37,7 @@ export function OsAlternativesPageClient({ slug }: OsAlternativesPageClientProps
   const { addCapability, removeCapability } = useCapabilityActions();
   const selectedCapabilities = useSelectedCapabilities();
 
-  const { data: apps = [] } = useQuery({
-    queryKey: queryKeys.openSourceApps.lists(),
-    queryFn: async () => {
-      const result = await makeGraphQLRequest<{ openSourceApplications: any[] }>(GET_ALL_OPEN_SOURCE_APPS);
-      return result.openSourceApplications;
-    },
-    staleTime: 10 * 60 * 1000,
-    gcTime: 15 * 60 * 1000,
-  });
+  const { data: apps = [] } = useUsedByApps();
 
   if (osAlternativesError || !osAlternativesData) {
     return (
@@ -128,7 +88,7 @@ export function OsAlternativesPageClient({ slug }: OsAlternativesPageClientProps
                   href={openSourceApp.repositoryUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1 transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
+                  className="-my-1.5 flex items-center gap-1 py-1.5 transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
                 >
                   <Star className="h-3.5 w-3.5" />
                   {formatStars(openSourceApp.githubStars)}
@@ -151,7 +111,7 @@ export function OsAlternativesPageClient({ slug }: OsAlternativesPageClientProps
                 href={openSourceApp.websiteUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
+                className="-m-1.5 p-1.5 transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
                 aria-label={`${openSourceApp.name} website`}
               >
                 <Globe className="h-3.5 w-3.5" />
@@ -159,12 +119,19 @@ export function OsAlternativesPageClient({ slug }: OsAlternativesPageClientProps
             )}
           </div>
         </div>
-        <p className="text-muted-foreground text-sm leading-relaxed">
-          Open Source Alternative to{' '}
-          <Link href={`/alternatives/${proprietaryApp.slug}`} className="text-foreground no-underline hover:underline">
-            {proprietaryApp.name}
-          </Link>
-        </p>
+        {proprietaryApp && (
+          <p className="text-muted-foreground text-sm leading-relaxed">
+            Open Source Alternative to{' '}
+            <Link href={`/alternatives/${proprietaryApp.slug}`} className="text-foreground no-underline hover:underline">
+              {proprietaryApp.name}
+            </Link>
+          </p>
+        )}
+        {!proprietaryApp && openSourceApp.description && (
+          <p className="text-muted-foreground text-sm leading-relaxed">
+            {openSourceApp.description}
+          </p>
+        )}
         {openSourceApp.license && (
           <p className="mt-1 font-mono text-xs uppercase text-zinc-600 dark:text-zinc-300">
             {openSourceApp.license} License
@@ -252,7 +219,7 @@ export function OsAlternativesPageClient({ slug }: OsAlternativesPageClientProps
       </section>
 
       {/* Other Alternatives */}
-      {otherAlternatives.length > 0 && (
+      {proprietaryApp && otherAlternatives.length > 0 && (
         <>
           <Spacer />
           <section className="my-12">
@@ -297,7 +264,7 @@ export function OsAlternativesPageClient({ slug }: OsAlternativesPageClientProps
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={e => e.stopPropagation()}
-                            className="flex items-center gap-1 transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
+                            className="-my-1.5 flex items-center gap-1 py-1.5 transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
                           >
                             <Star className="h-3.5 w-3.5" />
                             {formatStars(alt.githubStars)}
@@ -311,7 +278,7 @@ export function OsAlternativesPageClient({ slug }: OsAlternativesPageClientProps
                         {alt.license && (
                           <>
                             <span>·</span>
-                            <span>{alt.license}</span>
+                            <span className="max-w-[16ch] truncate" title={alt.license}>{alt.license}</span>
                           </>
                         )}
                         {alt.websiteUrl && (
@@ -320,7 +287,7 @@ export function OsAlternativesPageClient({ slug }: OsAlternativesPageClientProps
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={e => e.stopPropagation()}
-                            className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
+                            className="-m-1.5 p-1.5 transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
                             aria-label={`${alt.name} website`}
                           >
                             <Globe className="h-3.5 w-3.5" />

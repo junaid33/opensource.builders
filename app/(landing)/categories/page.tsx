@@ -1,10 +1,30 @@
 import { Metadata } from "next";
 import { fetchAllCategories } from "@/features/public-site/lib/data";
 import Link from "next/link";
+import { ogImages, twitterImages } from "@/features/public-site/lib/share-image";
+
+const title = "Software Categories";
+const description = "Browse open source alternatives by industry and software category.";
 
 export const metadata: Metadata = {
-  title: "Software Categories | Opensource.Builders",
-  description: "Browse open source alternatives by industry and software category.",
+  title,
+  description,
+  openGraph: {
+    images: ogImages,
+    title: title,
+    description: description,
+    url: "/categories",
+    type: "website",
+  },
+  twitter: {
+    images: twitterImages,
+    card: "summary_large_image",
+    title: title,
+    description: description,
+  },
+  alternates: {
+    canonical: "/categories",
+  },
 };
 
 export default async function CategoriesPage() {

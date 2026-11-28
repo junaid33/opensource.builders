@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { OsAlternativesPageServer } from '@/features/public-site/screens/OsAlternativesPageServer';
 import { fetchOsAlternatives, isExpectedOsAlternativesError } from '@/features/public-site/lib/data';
+import { ogImages, twitterImages } from '@/features/public-site/lib/share-image';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -13,27 +14,33 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   try {
     const { openSourceApp, proprietaryApp } = await fetchOsAlternatives(slug);
     
-    const title = `${openSourceApp.name} - Open Source Alternative to ${proprietaryApp.name}`;
-    const description = `${openSourceApp.name} is a free and open source alternative to ${proprietaryApp.name}. ${openSourceApp.githubStars ? `${openSourceApp.githubStars.toLocaleString()} GitHub stars.` : ''} ${openSourceApp.license ? `Licensed under ${openSourceApp.license}.` : ''}`;
+    const title = proprietaryApp
+      ? `${openSourceApp.name} - Open Source Alternative to ${proprietaryApp.name}`
+      : `${openSourceApp.name} - Open Source Software`;
+    const description = `${proprietaryApp
+      ? `${openSourceApp.name} is a free and open source alternative to ${proprietaryApp.name}.`
+      : `${openSourceApp.name} is free and open source software.`} ${openSourceApp.githubStars ? `${openSourceApp.githubStars.toLocaleString()} GitHub stars.` : ''} ${openSourceApp.license ? `Licensed under ${openSourceApp.license}.` : ''}`;
     
     return {
       title,
       description,
       keywords: [
         openSourceApp.name,
-        proprietaryApp.name,
-        `${proprietaryApp.name} alternative`,
-        `open source ${proprietaryApp.name}`,
+        ...(proprietaryApp
+          ? [proprietaryApp.name, `${proprietaryApp.name} alternative`, `open source ${proprietaryApp.name}`]
+          : []),
         openSourceApp.license || 'open source',
         'free software',
       ],
       openGraph: {
+        images: ogImages,
         title,
         description,
         url: `/os-alternatives/${slug}`,
         type: 'website',
       },
       twitter: {
+        images: twitterImages,
         card: 'summary_large_image',
         title,
         description,
@@ -82,11 +89,13 @@ export default async function OsAlternativePageRoute({ params }: PageProps) {
       "price": "0",
       "priceCurrency": "USD"
     },
-    "isAlternativeTo": {
-      "@type": "SoftwareApplication",
-      "name": proprietaryApp.name,
-      "url": `https://opensource.builders/alternatives/${proprietaryApp.slug}`
-    }
+    ...(proprietaryApp && {
+      "isAlternativeTo": {
+        "@type": "SoftwareApplication",
+        "name": proprietaryApp.name,
+        "url": `https://opensource.builders/alternatives/${proprietaryApp.slug}`
+      }
+    })
   };
 
   return (

@@ -130,7 +130,7 @@ export function ComparisonPageClient({ app1, app2 }: ComparisonPageClientProps) 
   return (
     <Container>
       {/* Hero Section */}
-      <section className="pt-[150px] pb-[50px]">
+      <section className="relative overflow-hidden pt-[150px] pb-[50px]">
         <Lines />
 
         <h1 className="font-instrument-serif text-[3rem] sm:text-[4.8rem] leading-[1] tracking-tighter max-w-[900px]">

@@ -1,6 +1,8 @@
 import { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { fetchApplicationBySlug } from '@/features/public-site/lib/data';
 import { ComparisonPageClient } from '@/features/public-site/screens/ComparisonPage';
+import { ogImages, twitterImages } from '@/features/public-site/lib/share-image';
 
 interface PageProps {
   params: Promise<{ slugs?: string[] }>;
@@ -47,12 +49,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         'alternatives',
       ],
       openGraph: {
+        images: ogImages,
         title,
         description,
         url: `/compare/${slug1}/${slug2}`,
         type: 'website',
       },
       twitter: {
+        images: twitterImages,
         card: 'summary_large_image',
         title,
         description,
@@ -84,9 +88,8 @@ export default async function ComparePage({ params }: PageProps) {
     fetchApplicationBySlug(slug2),
   ]);
 
-  // If we can't find one or both apps, still show the page with empty selection
   if (!app1 || !app2) {
-    return <ComparisonPageClient />;
+    notFound();
   }
 
   return <ComparisonPageClient app1={app1} app2={app2} />;

@@ -63,7 +63,7 @@ function ThemeSwitcher({
         {THEMES.map(({ type, icon: Icon }) => (
           <div
             className={cn(
-              "group relative size-5.5",
+              "group relative size-6",
               rounded ? "rounded-full" : ""
             )}
             key={type}
@@ -98,7 +98,7 @@ function ThemeSwitcher({
           <button
             aria-label={`Switch to ${label}`}
             className={cn(
-              "group relative size-5.5 transition duration-200 ease-out",
+              "group relative size-6 transition duration-200 ease-out",
               rounded ? "rounded-full" : ""
             )}
             key={type}

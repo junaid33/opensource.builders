@@ -1,9 +1,29 @@
 import Link from "next/link";
 import { Metadata } from "next";
+import { ogImages, twitterImages } from "@/features/public-site/lib/share-image";
+
+const title = "LLM Discoverability Guide";
+const description = "A guide for AI agents and LLMs to navigate Opensource.Builders.";
 
 export const metadata: Metadata = {
-  title: "LLM Discoverability Guide",
-  description: "A guide for AI agents and LLMs to navigate Opensource.Builders.",
+  title,
+  description,
+  openGraph: {
+    images: ogImages,
+    title: title,
+    description: description,
+    url: "/llms",
+    type: "website",
+  },
+  twitter: {
+    images: twitterImages,
+    card: "summary_large_image",
+    title: title,
+    description: description,
+  },
+  alternates: {
+    canonical: "/llms",
+  },
 };
 
 export default function LlmsPage() {

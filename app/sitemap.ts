@@ -29,6 +29,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly',
       priority: 0.7,
     },
+    {
+      url: `${BASE_URL}/compare`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.6,
+    },
   ];
 
   try {
@@ -58,22 +64,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       openSourceApplications: {
         slug: string;
         updatedAt?: string;
-        primaryAlternativeTo?: { id: string } | null;
       }[];
     }>(`
       query {
         openSourceApplications(orderBy: { name: asc }) {
           slug
           updatedAt
-          primaryAlternativeTo {
-            id
-          }
         }
       }
     `);
 
     const osPages: MetadataRoute.Sitemap = osData.openSourceApplications
-      .filter((app) => Boolean(app.primaryAlternativeTo))
       .map((app) => ({
         url: `${BASE_URL}/os-alternatives/${app.slug}`,
         lastModified: app.updatedAt ? new Date(app.updatedAt) : new Date(),

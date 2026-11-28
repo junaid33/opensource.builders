@@ -159,12 +159,19 @@ export function OsAlternativesPageClient({ slug }: OsAlternativesPageClientProps
             )}
           </div>
         </div>
-        <p className="text-muted-foreground text-sm leading-relaxed">
-          Open Source Alternative to{' '}
-          <Link href={`/alternatives/${proprietaryApp.slug}`} className="text-foreground no-underline hover:underline">
-            {proprietaryApp.name}
-          </Link>
-        </p>
+        {proprietaryApp && (
+          <p className="text-muted-foreground text-sm leading-relaxed">
+            Open Source Alternative to{' '}
+            <Link href={`/alternatives/${proprietaryApp.slug}`} className="text-foreground no-underline hover:underline">
+              {proprietaryApp.name}
+            </Link>
+          </p>
+        )}
+        {!proprietaryApp && openSourceApp.description && (
+          <p className="text-muted-foreground text-sm leading-relaxed">
+            {openSourceApp.description}
+          </p>
+        )}
         {openSourceApp.license && (
           <p className="mt-1 font-mono text-xs uppercase text-zinc-600 dark:text-zinc-300">
             {openSourceApp.license} License
@@ -252,7 +259,7 @@ export function OsAlternativesPageClient({ slug }: OsAlternativesPageClientProps
       </section>
 
       {/* Other Alternatives */}
-      {otherAlternatives.length > 0 && (
+      {proprietaryApp && otherAlternatives.length > 0 && (
         <>
           <Spacer />
           <section className="my-12">

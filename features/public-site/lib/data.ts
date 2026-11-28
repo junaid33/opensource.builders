@@ -229,7 +229,8 @@ export const fetchCapabilityApplications = cache(async function (slug: string): 
       category: capability.category,
       complexity: capability.complexity,
     },
-    proprietaryApplications: capability.proprietaryApplications?.map((app: any) => ({
+    // A link row can outlive the app it pointed to; skip those.
+    proprietaryApplications: capability.proprietaryApplications?.filter((app: any) => app.proprietaryApplication).map((app: any) => ({
       id: app.proprietaryApplication.id,
       name: app.proprietaryApplication.name,
       slug: app.proprietaryApplication.slug,
@@ -238,7 +239,7 @@ export const fetchCapabilityApplications = cache(async function (slug: string): 
       simpleIconSlug: app.proprietaryApplication.simpleIconSlug,
       simpleIconColor: app.proprietaryApplication.simpleIconColor,
     })) || [],
-    openSourceApplications: capability.openSourceApplications?.map((app: any) => ({
+    openSourceApplications: capability.openSourceApplications?.filter((app: any) => app.openSourceApplication).map((app: any) => ({
       id: app.openSourceApplication.id,
       name: app.openSourceApplication.name,
       slug: app.openSourceApplication.slug,

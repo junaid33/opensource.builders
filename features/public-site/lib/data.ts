@@ -5,22 +5,16 @@ import { GET_POPULAR_APPS, GET_ALTERNATIVES, GET_ALL_PROPRIETARY_APPS, MULTI_MOD
 import { PopularAppsResponse, AlternativesResponse, SearchResult, PopularApp, ProprietaryApplication, OpenSourceApplication, CapabilityApplicationsResponse, AllCapabilitiesResponse, AllOpenSourceAppsResponse, RecentOpenSourceAppsResponse, RecentOpenSourceApp, Capability } from '../types';
 
 export const OPEN_SOURCE_APP_NOT_FOUND_ERROR = 'Open source application not found';
-export const PROPRIETARY_APP_NOT_FOUND_ERROR = 'Proprietary application not found';
-export const CAPABILITY_NOT_FOUND_ERROR = 'Capability not found';
+export const OS_APP_NOT_MARKED_AS_ALTERNATIVE_ERROR = 'This open source application is not marked as an alternative to any proprietary application';
 
-// True when a slug simply does not exist (the page should 404), as opposed to
-// a failed request (the page should error).
-export function isNotFoundError(error: unknown): boolean {
+export function isExpectedOsAlternativesError(error: unknown): boolean {
   if (!(error instanceof Error)) return false;
 
   return (
     error.message === OPEN_SOURCE_APP_NOT_FOUND_ERROR ||
-    error.message === PROPRIETARY_APP_NOT_FOUND_ERROR ||
-    error.message === CAPABILITY_NOT_FOUND_ERROR
+    error.message === OS_APP_NOT_MARKED_AS_ALTERNATIVE_ERROR
   );
 }
-
-export const isExpectedOsAlternativesError = isNotFoundError;
 
 // Fetch popular apps
 export const fetchPopularApps = cache(async function (): Promise<PopularApp[]> {
@@ -41,7 +35,7 @@ export const fetchAlternatives = cache(async function (slug: string): Promise<Pr
   const proprietaryApps = data.proprietaryApplications;
   
   if (!proprietaryApps || proprietaryApps.length === 0) {
-    throw new Error(PROPRIETARY_APP_NOT_FOUND_ERROR);
+    throw new Error('Proprietary application not found');
   }
 
   // Transform the response to match our interface
@@ -111,8 +105,7 @@ export const fetchSearchResults = cache(async function (searchQuery: string): Pr
 // Fetch OS alternatives - show other open source alternatives to the same proprietary app
 export const fetchOsAlternatives = cache(async function (slug: string): Promise<{ 
   openSourceApp: OpenSourceApplication; 
-  // null when the app is in the catalog but is not listed against a proprietary app
-  proprietaryApp: ProprietaryApplication | null; 
+  proprietaryApp: ProprietaryApplication; 
   otherAlternatives: OpenSourceApplication[];
 }> {
   const data = await makeGraphQLRequest<{ openSourceApplications: any[] }>(GET_OS_ALTERNATIVES, { slug });
@@ -125,10 +118,14 @@ export const fetchOsAlternatives = cache(async function (slug: string): Promise<
 
   const openSourceApp = openSourceApps[0];
   
-  const proprietaryApp = openSourceApp.primaryAlternativeTo || null;
+  if (!openSourceApp.primaryAlternativeTo) {
+    throw new Error(OS_APP_NOT_MARKED_AS_ALTERNATIVE_ERROR);
+  }
+
+  const proprietaryApp = openSourceApp.primaryAlternativeTo;
   
   // Get other alternatives (exclude the current app)
-  const otherAlternatives = proprietaryApp?.openSourceAlternatives?.filter((alt: any) => alt.id !== openSourceApp.id) || [];
+  const otherAlternatives = proprietaryApp.openSourceAlternatives?.filter((alt: any) => alt.id !== openSourceApp.id) || [];
 
   return {
     openSourceApp: {
@@ -159,7 +156,7 @@ export const fetchOsAlternatives = cache(async function (slug: string): Promise<
         isActive: c.isActive,
       })) || [],
     },
-    proprietaryApp: proprietaryApp && {
+    proprietaryApp: {
       id: proprietaryApp.id,
       name: proprietaryApp.name,
       slug: proprietaryApp.slug,
@@ -215,7 +212,7 @@ export const fetchCapabilityApplications = cache(async function (slug: string): 
   const capabilities = data.capabilities;
   
   if (!capabilities || capabilities.length === 0) {
-    throw new Error(CAPABILITY_NOT_FOUND_ERROR);
+    throw new Error('Capability not found');
   }
 
   const capability = capabilities[0];

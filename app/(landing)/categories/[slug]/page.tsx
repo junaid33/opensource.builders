@@ -3,7 +3,6 @@ import { fetchCategoryDetails } from "@/features/public-site/lib/data";
 import { Container } from "@/features/public-site/components/shared";
 import { CategoryPageClient } from "@/features/public-site/screens/CategoryPageClient";
 import { notFound } from "next/navigation";
-import { ogImages, twitterImages } from "@/features/public-site/lib/share-image";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -20,20 +19,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title,
       description,
       openGraph: {
-        images: ogImages,
         title,
         description,
-        url: `/categories/${slug}`,
         type: "website",
-      },
-      twitter: {
-        images: twitterImages,
-        card: "summary_large_image",
-        title,
-        description,
-      },
-      alternates: {
-        canonical: `/categories/${slug}`,
       },
     };
   } catch {

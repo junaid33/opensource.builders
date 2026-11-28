@@ -6,8 +6,10 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { CapabilityDropdownChip } from '../components/shared';
 import { useCapabilityActions, useSelectedCapabilities } from '@/hooks/use-capabilities-config';
+import { useQuery } from '@tanstack/react-query';
+import { queryKeys } from '../lib/query-keys';
+import { makeGraphQLRequest } from '../lib/graphql/client';
 import ToolIcon from '@/components/ToolIcon';
-import { useUsedByApps } from '../lib/hooks/use-used-by-apps';
 
 function formatStars(n: number): string {
   if (!n) return '0';
@@ -57,10 +59,48 @@ interface CategoryPageClientProps {
   };
 }
 
+const GET_ALL_OPEN_SOURCE_APPS = `
+  query GetAllOpenSourceApps {
+    openSourceApplications(orderBy: { name: asc }) {
+      id
+      name
+      slug
+      description
+      repositoryUrl
+      websiteUrl
+      simpleIconSlug
+      simpleIconColor
+      capabilities {
+        capability {
+          id
+          name
+          slug
+          description
+          category
+          complexity
+        }
+        implementationNotes
+        githubPath
+        documentationUrl
+        implementationComplexity
+        isActive
+      }
+    }
+  }
+`;
+
 export function CategoryPageClient({ category }: CategoryPageClientProps) {
   const [expandedApp, setExpandedApp] = useState<string | null>(null);
 
-  const { data: apps = [] } = useUsedByApps();
+  const { data: apps = [] } = useQuery({
+    queryKey: queryKeys.openSourceApps.lists(),
+    queryFn: async () => {
+      const result = await makeGraphQLRequest<{ openSourceApplications: any[] }>(GET_ALL_OPEN_SOURCE_APPS);
+      return result.openSourceApplications;
+    },
+    staleTime: 10 * 60 * 1000,
+    gcTime: 15 * 60 * 1000,
+  });
 
   const { addCapability, removeCapability } = useCapabilityActions();
   const selectedCapabilities = useSelectedCapabilities();
@@ -145,7 +185,7 @@ export function CategoryPageClient({ category }: CategoryPageClientProps) {
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={e => e.stopPropagation()}
-                          className="-my-1.5 flex items-center gap-1 py-1.5 transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
+                          className="flex items-center gap-1 transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
                         >
                           <Star className="h-3.5 w-3.5" />
                           {formatStars(alt.githubStars || 0)}
@@ -159,7 +199,7 @@ export function CategoryPageClient({ category }: CategoryPageClientProps) {
                       {alt.license && (
                         <>
                           <span>·</span>
-                          <span className="max-w-[16ch] truncate" title={alt.license}>{alt.license}</span>
+                          <span>{alt.license}</span>
                         </>
                       )}
                       {alt.websiteUrl && (
@@ -168,7 +208,7 @@ export function CategoryPageClient({ category }: CategoryPageClientProps) {
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={e => e.stopPropagation()}
-                          className="-m-1.5 p-1.5 transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
+                          className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
                           aria-label={`${alt.name} website`}
                         >
                           <Globe className="h-3.5 w-3.5" />

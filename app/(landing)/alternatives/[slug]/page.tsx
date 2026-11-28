@@ -1,8 +1,6 @@
 import { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 import { AlternativesPageServer } from '@/features/public-site/screens/AlternativesPageServer';
-import { fetchAlternatives, isNotFoundError } from '@/features/public-site/lib/data';
-import { ogImages, twitterImages } from '@/features/public-site/lib/share-image';
+import { fetchAlternatives } from '@/features/public-site/lib/data';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -30,14 +28,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         ...proprietaryApp.openSourceAlternatives?.slice(0, 5).map(alt => alt.name) || [],
       ],
       openGraph: {
-        images: ogImages,
         title,
         description,
         url: `/alternatives/${slug}`,
         type: 'website',
       },
       twitter: {
-        images: twitterImages,
         card: 'summary_large_image',
         title,
         description,
@@ -57,17 +53,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function AlternativePageRoute({ params }: PageProps) {
   const { slug } = await params;
   
-  let proprietaryApp: Awaited<ReturnType<typeof fetchAlternatives>>;
-
-  try {
-    proprietaryApp = await fetchAlternatives(slug);
-  } catch (error) {
-    if (isNotFoundError(error)) {
-      notFound();
-    }
-
-    throw error;
-  }
+  const proprietaryApp = await fetchAlternatives(slug);
   
   const jsonLd = {
     "@context": "https://schema.org",

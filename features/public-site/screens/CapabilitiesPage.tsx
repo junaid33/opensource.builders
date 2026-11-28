@@ -13,7 +13,6 @@ import { Star, ChevronDown, Globe } from 'lucide-react';
 import { CapabilityDropdownChip } from '../components/shared/CapabilityDropdownChip';
 import { cn } from '@/lib/utils';
 import ToolIcon from '@/components/ToolIcon';
-import { useUsedByApps } from '../lib/hooks/use-used-by-apps';
 import { useCapabilityActions, useSelectedCapabilities } from '@/hooks/use-capabilities-config';
 
 function formatStars(n: number): string {
@@ -62,16 +61,12 @@ export function CapabilitiesPageClient({ slug }: CapabilitiesPageClientProps) {
 
   const { data: capabilityData, error: capabilityError } = useCapabilityApplications(slug);
 
-  const { data: apps = [] } = useUsedByApps();
-
-  // The drawer needs every capability's details; load them when it opens.
-  const { data: drawerApps = [] } = useQuery({
+  const { data: apps = [] } = useQuery({
     queryKey: queryKeys.openSourceApps.lists(),
     queryFn: async () => {
       const result = await makeGraphQLRequest<{ openSourceApplications: any[] }>(GET_ALL_OPEN_SOURCE_APPS);
       return result.openSourceApplications;
     },
-    enabled: drawerOpen,
     staleTime: 10 * 60 * 1000,
     gcTime: 15 * 60 * 1000,
   });
@@ -187,7 +182,7 @@ export function CapabilitiesPageClient({ slug }: CapabilitiesPageClientProps) {
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={e => e.stopPropagation()}
-                            className="-my-1.5 flex items-center gap-1 py-1.5 transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
+                            className="flex items-center gap-1 transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
                           >
                             <Star className="h-3.5 w-3.5" />
                             {formatStars((app as any).githubStars)}
@@ -201,7 +196,7 @@ export function CapabilitiesPageClient({ slug }: CapabilitiesPageClientProps) {
                         {(app as any).license && (
                           <>
                             <span>·</span>
-                            <span className="max-w-[16ch] truncate" title={(app as any).license}>{(app as any).license}</span>
+                            <span>{(app as any).license}</span>
                           </>
                         )}
                         {(app as any).websiteUrl && (
@@ -210,7 +205,7 @@ export function CapabilitiesPageClient({ slug }: CapabilitiesPageClientProps) {
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={e => e.stopPropagation()}
-                            className="-m-1.5 p-1.5 transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
+                            className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-50"
                             aria-label={`${app.name} website`}
                           >
                             <Globe className="h-3.5 w-3.5" />
@@ -283,7 +278,7 @@ export function CapabilitiesPageClient({ slug }: CapabilitiesPageClientProps) {
       <DataTableDrawer
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
-        apps={drawerApps}
+        apps={apps}
       />
     </Container>
   );

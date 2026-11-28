@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { fetchApplicationBySlug } from '@/features/public-site/lib/data';
 import { ComparisonPageClient } from '@/features/public-site/screens/ComparisonPage';
 
@@ -84,9 +85,8 @@ export default async function ComparePage({ params }: PageProps) {
     fetchApplicationBySlug(slug2),
   ]);
 
-  // If we can't find one or both apps, still show the page with empty selection
   if (!app1 || !app2) {
-    return <ComparisonPageClient />;
+    notFound();
   }
 
   return <ComparisonPageClient app1={app1} app2={app2} />;

@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { CapabilitiesPageServer } from '@/features/public-site/screens/CapabilitiesPageServer';
-import { fetchCapabilityApplications } from '@/features/public-site/lib/data';
+import { fetchCapabilityApplications, isNotFoundError } from '@/features/public-site/lib/data';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -52,6 +53,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function CapabilitiesPageRoute({ params }: PageProps) {
   const { slug } = await params;
+
+  // prefetchQuery swallows errors, so check here that the capability exists
+  try {
+    await fetchCapabilityApplications(slug);
+  } catch (error) {
+    if (isNotFoundError(error)) {
+      notFound();
+    }
+
+    throw error;
+  }
   
   return <CapabilitiesPageServer slug={slug} />;
 }

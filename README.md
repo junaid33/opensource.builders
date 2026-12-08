@@ -51,7 +51,14 @@ cat ~/Downloads/SKILL.md >> codex.md
 
 ## Getting Started
 
-First, run the development server:
+Copy `.env.example` to `.env` and configure your PostgreSQL `DATABASE_URL`.
+Set `SESSION_SECRET` to a unique, cryptographically random secret of at least
+32 characters (for example, generate one with `openssl rand -hex 32`). It is
+required in every environment: startup fails if it is missing or too short.
+Keep the value private and stable across deployments; changing it signs out
+existing sessions. Set it in your hosting service's environment before deploying.
+
+Then, run the development server:
 
 ```bash
 npm run dev

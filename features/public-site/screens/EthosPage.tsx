@@ -68,7 +68,7 @@ export function EthosPage() {
                         </p>
                       </HoverCardTrigger>
                       <div className="flex items-center gap-2 text-muted-foreground">
-                        <a href="https://github.com/junaid33">Github</a><span>·</span><a href="https://www.linkedin.com/in/junaid-kabani/">LinkedIn</a>
+                        <a href="https://github.com/junaid33">Github</a><span>·</span><a href="https://www.linkedin.com/in/junaid-kabani/">LinkedIn</a><span>·</span><a href="https://junaidkabani.com">Website</a>
                       </div>
                     </div>
                   </div>
